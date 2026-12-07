@@ -190,6 +190,38 @@
     .card-links a { display: inline-flex; align-items: center; min-height: 44px; }
     .card-links a.accent { color: var(--accent); }
     .card-links a.accent:hover { color: #F5B36A; }
+    .card.is-hidden { display: none; }
+
+    .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 28px; }
+    .filter {
+      display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px;
+      border-radius: 999px; border: 1px solid var(--line-3); background: transparent; color: var(--muted);
+      font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; transition: all .2s;
+    }
+    .filter:hover { color: var(--text); border-color: var(--muted); }
+    .filter[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--bg); }
+    .filter span { font-family: var(--mono); font-size: 12px; opacity: .7; }
+    .show-all-row { display: flex; justify-content: center; margin-top: 32px; }
+    .show-all-row[hidden] { display: none; }
+
+    .more { margin-top: 80px; }
+    .more-title { margin-bottom: 8px; font-family: var(--display); font-size: 24px; font-weight: 600; }
+    .more-list li {
+      display: grid; grid-template-columns: 260px minmax(0, 1fr) 150px; gap: 8px 32px; align-items: center;
+      padding: 18px 0; border-bottom: 1px solid var(--line-2);
+    }
+    .more-list li.is-hidden, .more-list li[hidden] { display: none; }
+    .more-name { font-family: var(--display); font-size: 17px; font-weight: 600; }
+    .more-name small { display: block; margin-top: 2px; font-family: var(--mono); font-size: 12px; font-weight: 400; color: var(--subtle); }
+    .more-desc { font-size: 15px; color: var(--muted); }
+    .more-links { display: flex; justify-content: flex-end; gap: 18px; font-size: 14px; font-weight: 500; white-space: nowrap; }
+    .more-links a { display: inline-flex; align-items: center; min-height: 44px; }
+    .more-links a.accent { color: var(--accent); }
+    .more-empty { padding: 18px 0; color: var(--subtle); font-size: 15px; }
+    @media (max-width: 760px) {
+      .more-list li { grid-template-columns: 1fr; }
+      .more-links { justify-content: flex-start; }
+    }
 
     /* Certificates */
     .certs { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 24px; margin-top: 48px; }
@@ -338,7 +370,7 @@
     <div class="hero-copy">
       <p class="label">Android &amp; Web Developer · Nagpur, India</p>
       <h1>Building things that feel <em>alive.</em></h1>
-      <p class="hero-sub">Turning creative ideas into functional, high-quality digital experiences — from Java-based Android apps to fast, single-file web tools.</p>
+      <p class="hero-sub">Turning creative ideas into functional, high-quality digital experiences — from Android apps and Windows tools to web apps and AI agents.</p>
       <div class="hero-cta">
         <a href="#work" class="btn btn-primary">See my work
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
@@ -346,7 +378,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
       </div>
       <dl class="stats">
-        <div><dt>6</dt><dd>shipped projects</dd></div>
+        <div><dt id="proj-count">25</dt><dd>projects built</dd></div>
         <div><dt>15</dt><dd>web apps in 15 days</dd></div>
         <div><dt>2</dt><dd>hackathon certificates</dd></div>
       </dl>
@@ -366,10 +398,10 @@
   <section id="about" class="wrap section about reveal">
     <div><p class="label">01 — About</p></div>
     <div class="about-body">
-      <h2 class="h2">I build modern Android apps and clean web experiences — and I ship fast.</h2>
-      <p class="lead">I turn ideas into functional, polished products, from Java-based Android apps to single-file web tools. I lean on free, keyless APIs so projects stay lightweight, cheap to run and quick to get into people's hands.</p>
+      <h2 class="h2">I build Android apps, desktop tools, web apps and AI agents — and I ship fast.</h2>
+      <p class="lead">I turn ideas into functional, polished products: Java and Kotlin apps for Android, small Windows utilities in Rust and Python, React and Next.js web apps, and AI agents that plan, build and browse on their own. I keep projects lightweight, cheap to run and quick to get into people's hands — and I build a lot of them at hackathons.</p>
       <ul class="chips">
-        <li>Java</li><li>Android</li><li>HTML / CSS / JS</li><li>C++</li><li>Supabase</li>
+        <li>Java &amp; Kotlin</li><li>Android</li><li>React / Next.js</li><li>Python</li><li>Rust</li><li>AI agents &amp; MCP</li><li>Supabase &amp; Firebase</li>
       </ul>
     </div>
   </section>
@@ -385,7 +417,14 @@
         <a href="https://github.com/samyakb32-sys" target="_blank" rel="noopener" class="link-arrow">All repositories on GitHub
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
       </div>
+      <div class="filters" role="group" aria-label="Filter projects" id="proj-filters"></div>
       <div class="grid" id="proj-grid"></div>
+      <div class="show-all-row"><button class="btn" id="show-all" aria-expanded="false"></button></div>
+
+      <div class="more reveal">
+        <h3 class="more-title">Smaller builds &amp; experiments</h3>
+        <ul class="more-list" id="more-list"></ul>
+      </div>
     </div>
   </section>
 
@@ -404,13 +443,9 @@
       <div class="stack-info reveal">
         <div class="head">
           <p class="label">04 — Tech stack</p>
-          <h2 class="h2"><span id="tech-count">15</span> tools, used daily.</h2>
+          <h2 class="h2"><span id="tech-count">22</span> tools, used daily.</h2>
         </div>
-        <div class="stack-cols">
-          <div><h3>LANGUAGES</h3><ul><li>Java</li><li>JavaScript</li><li>HTML5 &amp; CSS3</li><li>C++</li><li>Python</li></ul></div>
-          <div><h3>PLATFORMS</h3><ul><li>Android</li><li>Node.js</li><li>Supabase</li><li>Firebase</li><li>Pollinations.ai</li></ul></div>
-          <div><h3>TOOLS</h3><ul><li>Git</li><li>GitHub</li><li>Vercel</li><li>VS Code</li></ul></div>
-        </div>
+        <div class="stack-cols" id="stack-cols"></div>
       </div>
       <div class="sphere-wrap">
         <div class="sphere" id="sphere" role="img" aria-label="Rotating 3D sphere of the technologies listed"></div>
@@ -481,36 +516,145 @@ const WHATSAPP_NUMBER = '919307005128';
 
 // ─── DATA ───────────────────────────────────────────────────────────────────
 const ICONS = {
-  bot:   '<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 14h.01M15 14h.01"/>',
-  bell:  '<path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 003.4 0"/>',
-  cart:  '<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.7 12.4a2 2 0 002 1.6h8.6a2 2 0 002-1.6L22 7H6"/>',
-  bolt:  '<path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>',
-  book:  '<path d="M4 19.5A2.5 2.5 0 016.5 17H20V3H6.5A2.5 2.5 0 004 5.5v14z"/><path d="M4 19.5A2.5 2.5 0 006.5 22H20v-5"/>',
-  screen:'<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>'
+  bot:     '<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 14h.01M15 14h.01"/>',
+  bell:    '<path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 003.4 0"/>',
+  cart:    '<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.7 12.4a2 2 0 002 1.6h8.6a2 2 0 002-1.6L22 7H6"/>',
+  bolt:    '<path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>',
+  book:    '<path d="M4 19.5A2.5 2.5 0 016.5 17H20V3H6.5A2.5 2.5 0 004 5.5v14z"/><path d="M4 19.5A2.5 2.5 0 006.5 22H20v-5"/>',
+  screen:  '<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  image:   '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/>',
+  layers:  '<path d="M12 2l10 5-10 5L2 7l10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/>',
+  shield:  '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  cube:    '<path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><path d="M3.3 7L12 12l8.7-5M12 22V12"/>',
+  inbox:   '<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11L2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.45-6.89A2 2 0 0016.76 4H7.24a2 2 0 00-1.79 1.11z"/>',
+  drive:   '<path d="M22 12H2M5.45 5.11L2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.45-6.89A2 2 0 0016.76 4H7.24a2 2 0 00-1.79 1.11z"/><path d="M6 16h.01M10 16h.01"/>',
+  pen:     '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4 12.5-12.5z"/>',
+  plug:    '<path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 01-12 0V8zM12 18v4"/>',
+  route:   '<circle cx="6" cy="19" r="3"/><circle cx="18" cy="5" r="3"/><path d="M9 19h8.5a3.5 3.5 0 000-7h-11a3.5 3.5 0 010-7H15"/>',
+  building:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/>',
+  code:    '<path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/>',
+  pin:     '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0116 0z"/><circle cx="12" cy="10" r="3"/>',
+  spark:   '<path d="M12 3l1.9 5.8L20 10.7l-6.1 1.9L12 18.5l-1.9-5.9L4 10.7l6.1-1.9L12 3z"/><path d="M19 17v4M17 19h4"/>',
+  wand:    '<path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8L19 13M17.8 6.2L19 5M3 21l9-9M12.2 6.2L11 5"/>'
 };
 
+const GH = 'https://github.com/samyakb32-sys/';
+const CATEGORIES = [
+  { id: 'all', label: 'All' },
+  { id: 'android', label: 'Android' },
+  { id: 'web', label: 'Web' },
+  { id: 'desktop', label: 'Desktop' },
+  { id: 'ai', label: 'AI & agents' }
+];
+
+// Newest first. `when` is shown on the card; leave it out if unknown.
 const PROJECTS = [
   {
-    name: "Halcyon AI Assistant", icon: "bot",
+    name: "Live Wallpaper", icon: "image", cat: "desktop", when: "Dec 2026",
+    tech: "Rust · Windows · mpv",
+    desc: "Sets a looping video or still image as your Windows desktop wallpaper, fitted to every monitor. Ships with an installer, a tray icon and Fill / Fit modes.",
+    github: GH + "live-wallpaper"
+  },
+  {
+    name: "Website Maker Alpha", icon: "layers", cat: "web", when: "Dec 2026",
+    tech: "Node.js · Express · Vercel",
+    desc: "Build a website UI by collecting pieces from other sites: save templates, pick and drag elements onto a canvas, stack them in 3D with parallax, or turn a screenshot or sketch into UI.",
+    github: GH + "Website-Maker-Alpha"
+  },
+  {
+    name: "Protect My Device", icon: "shield", cat: "android", when: "Nov 2026",
+    tech: "Kotlin · Firebase · BLE",
+    desc: "Anti-theft Android app that tracks, locks, rings and can wipe your phone without needing a SIM. Catches SIM swaps and wrong unlocks with a front-camera photo, plus offline Bluetooth finding.",
+    github: GH + "Protect-my-device"
+  },
+  {
+    name: "EasyUnderstand", icon: "cube", cat: "ai", when: "Oct 2026",
+    tech: "Next.js · Three.js · Claude",
+    desc: "Upload an Engineering Graphics problem and watch it drawn step by step like a professor teaching, then explore the solid in 3D. AI reads the problem; real geometry code draws it.",
+    github: GH + "easy-understand"
+  },
+  {
+    name: "Mini-Bro", icon: "inbox", cat: "desktop", when: "Oct 2026",
+    tech: "Python · Tkinter · Windows",
+    desc: "A tiny Windows “island” docked at the top of the screen that holds files you drag onto it for a short while, then cleans them up. Light enough for old PCs.",
+    github: GH + "mini-bro"
+  },
+  {
+    name: "Disk Mover", icon: "drive", cat: "desktop", when: "Oct 2026",
+    tech: "Python · Windows",
+    desc: "Moves your Desktop, Documents, Downloads and media folders to another drive safely: preview first, never touches system files, and undo the last move in one click.",
+    github: GH + "disk-cleaner"
+  },
+  {
+    name: "HumanizeAI", icon: "pen", cat: "ai", when: "Sep 2026",
+    tech: "React · Express · Claude",
+    desc: "Rewrites AI-generated text, documents and slides so they sound natural while keeping meaning and facts. Reads and writes DOCX, PDF and PPTX, with an immersive Three.js landing page.",
+    github: GH + "ANTI-AI-THING"
+  },
+  {
+    name: "Universal Website Connector", icon: "plug", cat: "ai", when: "Sep 2026",
+    tech: "TypeScript · MCP · Chromium",
+    desc: "An MCP server that lets an AI fetch data from, and edit content on, any website — even behind a login — by driving a real browser instead of an API.",
+    github: GH + "Connector"
+  },
+  {
+    name: "Laya Sub-agents", icon: "route", cat: "ai", when: "Sep 2026",
+    tech: "Python · Hugging Face",
+    desc: "One small ~400M model picks the right sub-agent for each request — email, code, math, translation and more — in under a second on CPU. No GPU and no fine-tuning.",
+    github: GH + "Laya"
+  },
+  {
+    name: "3D ULPIN", icon: "building", cat: "web", when: "Sep 2026",
+    tech: "React · Three.js · Express",
+    desc: "Smart India Hackathon prototype that extends India's land-parcel IDs to floors and units inside buildings: upload a 3D scan, slice it into floors, tag units and view ownership in 3D.",
+    github: GH + "SIH-statement-2"
+  },
+  {
+    name: "Reverse LeetCode", icon: "code", cat: "android", when: "Aug 2026",
+    tech: "Kotlin · Compose · NVIDIA NIM",
+    desc: "Android app that keeps your LeetCode streak alive: on a schedule it fetches a problem, has AI solve it, submits it, and retries with the judge's feedback until it's accepted.",
+    github: GH + "leetcode-automation"
+  },
+  {
+    name: "Nagpur Command", icon: "pin", cat: "web", when: "Aug 2026",
+    tech: "React · Supabase · Tailwind",
+    desc: "Civic foresight dashboard built at a Nagpur Municipal Corporation hackathon: grievances, hotspot forecasts, advisories and field teams in one predict → warn → act → verify loop.",
+    github: GH + "hackathon-project-for-NAGPUR-MUNICIPAL-CORPORATION",
+    live: "https://samyakb32-sys.github.io/hackathon-project-for-NAGPUR-MUNICIPAL-CORPORATION/"
+  },
+  {
+    name: "Hermes", icon: "spark", cat: "ai", when: "Aug 2026",
+    tech: "Node.js · Claude Code · Vercel",
+    desc: "Orchestrator agent that turns “build a site about X” into an approved plan, then has Claude Code build it, push it to GitHub, deploy it, test it in a browser and hand back the live link.",
+    github: GH + "jarvis"
+  },
+  {
+    name: "Halcyon AI Assistant", icon: "bot", cat: "android", when: "Jul 2026",
     tech: "Java · Android · Pollinations.ai",
     desc: "Hinglish AI assistant for Android with camera Lens, YouTube summarization, a Markdown renderer, WhatsApp direct-send and a multi-provider AI backend (Pollinations, Groq, Gemini).",
-    github: "https://github.com/samyakb32-sys"
+    github: GH + "Halcyon-AI-Assistance"
   },
   {
-    name: "TaskBell v6", icon: "bell",
-    tech: "Java · Room DB · AlarmManager",
-    desc: "Android reminder app with a Matrix neon-cyan theme, a live matrix-rain SurfaceView background, recurring reminders via AlarmManager and Room DB storage.",
-    github: "https://github.com/samyakb32-sys"
-  },
-  {
-    name: "Shoply Marketplace", icon: "cart",
+    name: "Shoply Marketplace", icon: "cart", cat: "web", when: "Jul 2026",
     tech: "Supabase · Vercel · HTML/CSS",
     desc: "Full marketplace with seller-approval flows, admin controls, product listings and a warm beige design. Live on Vercel with a Supabase backend.",
-    github: "https://github.com/samyakb32-sys/shoply",
+    github: GH + "shoply",
     live: "https://shoply-phi-ecru.vercel.app"
   },
   {
-    name: "15-Day Build Challenge", icon: "bolt",
+    name: "PromptForge", icon: "wand", cat: "android", when: "Jul 2026",
+    tech: "Java · Android · Room DB",
+    desc: "Prompt builder for image and video AI with output tuned for 10 tools (Midjourney, Flux, Kling, Runway and more), a curated library of 58 prompts, favourites and one-tap AI Enhance.",
+    github: GH + "PromptForge"
+  },
+  {
+    name: "TaskBell v6", icon: "bell", cat: "android", when: "Jun 2026",
+    tech: "Java · Room DB · AlarmManager",
+    desc: "Android reminder app with a Matrix neon-cyan theme, a live matrix-rain SurfaceView background, recurring reminders via AlarmManager and Room DB storage.",
+    github: GH + "TaskBell---Android-Reminder-App"
+  },
+  {
+    name: "15-Day Build Challenge", icon: "bolt", cat: "web",
     tech: "HTML · CSS · JS · Pollinations.ai",
     desc: "15 single-file web projects in 15 days: mood UIs, dev tools, PWAs and personality-driven apps, all on keyless Pollinations.ai. Comes with the Agent Prompt Pack v2 PDF — build specs, battle plan and recovery prompts.",
     github: "https://github.com/samyakb32-sys",
@@ -518,16 +662,53 @@ const PROJECTS = [
     pdfName: "15-Day-Challenge-Prompt-Pack-v2.pdf"
   },
   {
-    name: "SyllaSync v3.1", icon: "book",
+    name: "SyllaSync v3.1", icon: "book", cat: "android",
     tech: "Java · Android · PWA",
     desc: "Student productivity PWA with an AI Study Plan Generator, PYQ Explainer and Bunk Calculator, powered by Pollinations.ai.",
     github: "https://github.com/samyakb32-sys"
   },
   {
-    name: "ORBIT DOCK", icon: "screen",
+    name: "ORBIT DOCK", icon: "screen", cat: "desktop",
     tech: "Electron · React · ADB",
     desc: "Desktop hub with embedded social-media WebViews and ADB/scrcpy phone mirroring, packaged as an NSIS .exe installer.",
     github: "https://github.com/samyakb32-sys"
+  }
+];
+
+// Smaller builds, shown as a compact list under the cards.
+const MORE = [
+  {
+    name: "Personal Tools Hub", cat: "web", tech: "Next.js · Supabase",
+    desc: "My own dashboard: an AI hub with a fast-routing agent tab, dev tools, creations and social pages behind a login.",
+    github: GH + "MY-PERSONAL-TOOLS"
+  },
+  {
+    name: "Multi-LLM Thinking View", cat: "ai", tech: "HTML · JS",
+    desc: "One prompt goes to Claude, ChatGPT and Gemini in turn; each model sees the answers before it.",
+    github: GH + "N8N-automation",
+    live: "https://samyakb32-sys.github.io/N8N-automation/"
+  },
+  {
+    name: "AgriConnect Mandi", cat: "web", tech: "HTML · CSS · JS",
+    desc: "Smart India Hackathon concept page for market linkages and price discovery for farmers, with a cinematic scroll.",
+    github: GH + "SIH",
+    live: "https://samyakb32-sys.github.io/SIH/"
+  },
+  {
+    name: "Store Chatbot", cat: "ai", tech: "Python · Flask · Groq",
+    desc: "E-commerce assistant that answers shoppers' questions from the store's own product data in Supabase.",
+    github: GH + "LUNARC-automation"
+  },
+  {
+    name: "Class 1–7 Learning App", cat: "android", tech: "Kotlin · Compose · Firestore",
+    desc: "Offline-first learning app in English, Marathi and Hindi for students, teachers and admins. In progress.",
+    github: GH + "class-1-7"
+  },
+  {
+    name: "Mini Design", cat: "ai", tech: "HTML · JS",
+    desc: "Turns a brief and a brand file into a single designed HTML page, then lets you edit it in place.",
+    github: GH + "my-design",
+    live: "https://samyakb32-sys.github.io/my-design/"
   }
 ];
 
@@ -549,24 +730,31 @@ const CERTS = [
 ];
 
 const TECH = [
-  { name: "HTML5",      icon: "https://cdn.simpleicons.org/html5/E34F26" },
-  { name: "CSS3",       icon: "https://cdn.simpleicons.org/css/1572B6" },
-  { name: "JavaScript", icon: "https://cdn.simpleicons.org/javascript/F7DF1E" },
-  { name: "Java",       icon: "https://cdn.simpleicons.org/openjdk/FFFFFF" },
-  { name: "C++",        icon: "https://cdn.simpleicons.org/cplusplus/00599C" },
-  { name: "Android",    icon: "https://cdn.simpleicons.org/android/3DDC84" },
-  { name: "Supabase",   icon: "https://cdn.simpleicons.org/supabase/3ECF8E" },
-  { name: "Firebase",   icon: "https://cdn.simpleicons.org/firebase/FFCA28" },
-  { name: "Git",        icon: "https://cdn.simpleicons.org/git/F05032" },
-  { name: "GitHub",     icon: "https://cdn.simpleicons.org/github/FFFFFF" },
-  { name: "Vercel",     icon: "https://cdn.simpleicons.org/vercel/FFFFFF" },
-  { name: "VS Code",    icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23007ACC' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16'/%3E%3C/svg%3E" },
-  { name: "Python",     icon: "https://cdn.simpleicons.org/python/3776AB" },
-  { name: "Node.js",    icon: "https://cdn.simpleicons.org/nodedotjs/339933" },
-  { name: "Pollinations", icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F0A04B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='2.5'/%3E%3Cpath d='M12 2v5M12 17v5M2 12h5M17 12h5M4.9 4.9l3.5 3.5M15.6 15.6l3.5 3.5M4.9 19.1l3.5-3.5M15.6 8.4l3.5-3.5'/%3E%3C/svg%3E" }
+  { name: "Java",       group: "Languages", icon: "https://cdn.simpleicons.org/openjdk/FFFFFF" },
+  { name: "Kotlin",     group: "Languages", icon: "https://cdn.simpleicons.org/kotlin/7F52FF" },
+  { name: "JavaScript", group: "Languages", icon: "https://cdn.simpleicons.org/javascript/F7DF1E" },
+  { name: "TypeScript", group: "Languages", icon: "https://cdn.simpleicons.org/typescript/3178C6" },
+  { name: "Python",     group: "Languages", icon: "https://cdn.simpleicons.org/python/3776AB" },
+  { name: "Rust",       group: "Languages", icon: "https://cdn.simpleicons.org/rust/FFFFFF" },
+  { name: "C++",        group: "Languages", icon: "https://cdn.simpleicons.org/cplusplus/00599C" },
+  { name: "HTML5",      group: "Languages", icon: "https://cdn.simpleicons.org/html5/E34F26" },
+  { name: "CSS3",       group: "Languages", icon: "https://cdn.simpleicons.org/css/1572B6" },
+  { name: "Android",    group: "Platforms", icon: "https://cdn.simpleicons.org/android/3DDC84" },
+  { name: "React",      group: "Platforms", icon: "https://cdn.simpleicons.org/react/61DAFB" },
+  { name: "Next.js",    group: "Platforms", icon: "https://cdn.simpleicons.org/nextdotjs/FFFFFF" },
+  { name: "Node.js",    group: "Platforms", icon: "https://cdn.simpleicons.org/nodedotjs/339933" },
+  { name: "Three.js",   group: "Platforms", icon: "https://cdn.simpleicons.org/threedotjs/FFFFFF" },
+  { name: "Supabase",   group: "Platforms", icon: "https://cdn.simpleicons.org/supabase/3ECF8E" },
+  { name: "Firebase",   group: "Platforms", icon: "https://cdn.simpleicons.org/firebase/FFCA28" },
+  { name: "Git",        group: "Tools", icon: "https://cdn.simpleicons.org/git/F05032" },
+  { name: "GitHub",     group: "Tools", icon: "https://cdn.simpleicons.org/github/FFFFFF" },
+  { name: "Vercel",     group: "Tools", icon: "https://cdn.simpleicons.org/vercel/FFFFFF" },
+  { name: "VS Code",    group: "Tools", icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23007ACC' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16'/%3E%3C/svg%3E" },
+  { name: "Claude",     group: "Tools", icon: "https://cdn.simpleicons.org/claude/D97757" },
+  { name: "Pollinations", group: "Tools", icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F0A04B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='2.5'/%3E%3Cpath d='M12 2v5M12 17v5M2 12h5M17 12h5M4.9 4.9l3.5 3.5M15.6 15.6l3.5 3.5M4.9 19.1l3.5-3.5M15.6 8.4l3.5-3.5'/%3E%3C/svg%3E" }
 ];
 
-const STRIP_WORDS = ['ANDROID', 'WEB', 'JAVA', 'JAVASCRIPT', 'FREELANCER', 'NAGPUR', 'SUPABASE', 'OPEN SOURCE'];
+const STRIP_WORDS = ['ANDROID', 'WEB', 'WINDOWS', 'AI AGENTS', 'KOTLIN', 'RUST', 'HACKATHONS', 'FREELANCER', 'NAGPUR'];
 
 // ─── HELPERS ────────────────────────────────────────────────────────────────
 const $ = (s) => document.querySelector(s);
@@ -597,11 +785,15 @@ const stripOnce = STRIP_WORDS.map((w) => `<span>${w}</span><span class="star">�
 $('#strip-track').innerHTML = stripOnce + stripOnce;
 
 // ─── PROJECTS ───────────────────────────────────────────────────────────────
-$('#proj-grid').innerHTML = PROJECTS.map((p, i) => `
-  <article class="card reveal">
+const SHOW_FIRST = 9;
+let activeCat = 'all', showAll = false;
+$('#proj-count').textContent = PROJECTS.length + MORE.length;
+
+const cardHTML = (p) => `
+  <article class="card" data-cat="${p.cat}">
     <div class="card-top">
       <span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[p.icon]}</svg></span>
-      <span class="card-num${p.live ? ' live' : ''}">${String(i + 1).padStart(2, '0')}${p.live ? ' · LIVE' : ''}</span>
+      <span class="card-num${p.live ? ' live' : ''}">${p.live ? 'LIVE' : ''}${p.live && p.when ? ' · ' : ''}${p.when ? esc(p.when).toUpperCase() : ''}</span>
     </div>
     <h3>${esc(p.name)}</h3>
     <p class="card-tech">${esc(p.tech)}</p>
@@ -611,7 +803,55 @@ $('#proj-grid').innerHTML = PROJECTS.map((p, i) => `
       <a href="${p.github}" target="_blank" rel="noopener">GitHub ↗</a>
       ${p.pdf ? `<a href="${p.pdf}" download="${p.pdfName}">Prompt Pack PDF ↓</a>` : ''}
     </div>
-  </article>`).join('');
+  </article>`;
+$('#proj-grid').innerHTML = PROJECTS.map(cardHTML).join('');
+
+$('#more-list').innerHTML = MORE.map((m) => `
+  <li data-cat="${m.cat}">
+    <p class="more-name">${esc(m.name)}<small>${esc(m.tech)}</small></p>
+    <p class="more-desc">${esc(m.desc)}</p>
+    <div class="more-links">
+      ${m.live ? `<a class="accent" href="${m.live}" target="_blank" rel="noopener">Live ↗</a>` : ''}
+      <a href="${m.github}" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </li>`).join('') + '<li class="more-empty" hidden>Nothing smaller in this category yet.</li>';
+
+const countIn = (cat) => [...PROJECTS, ...MORE].filter((p) => cat === 'all' || p.cat === cat).length;
+$('#proj-filters').innerHTML = CATEGORIES.map((c) =>
+  `<button class="filter" data-filter="${c.id}" aria-pressed="${c.id === 'all'}">${c.label} <span>${countIn(c.id)}</span></button>`).join('');
+
+function renderProjects() {
+  const cards = [...document.querySelectorAll('#proj-grid .card')];
+  const matching = cards.filter((c) => activeCat === 'all' || c.dataset.cat === activeCat);
+  cards.forEach((c) => c.classList.add('is-hidden'));
+  matching.forEach((c, i) => c.classList.toggle('is-hidden', !showAll && i >= SHOW_FIRST));
+  const row = $('.show-all-row'), btn = $('#show-all');
+  row.hidden = matching.length <= SHOW_FIRST;
+  btn.textContent = showAll ? 'Show fewer' : `Show all ${matching.length} projects`;
+  btn.setAttribute('aria-expanded', showAll);
+
+  let shown = 0;
+  document.querySelectorAll('#more-list li[data-cat]').forEach((li) => {
+    const on = activeCat === 'all' || li.dataset.cat === activeCat;
+    li.classList.toggle('is-hidden', !on);
+    if (on) shown++;
+  });
+  $('#more-list .more-empty').hidden = shown > 0;
+}
+$('#proj-filters').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-filter]');
+  if (!b) return;
+  activeCat = b.dataset.filter;
+  showAll = false;
+  document.querySelectorAll('#proj-filters .filter').forEach((f) => f.setAttribute('aria-pressed', f === b));
+  renderProjects();
+});
+$('#show-all').addEventListener('click', () => {
+  showAll = !showAll;
+  renderProjects();
+  if (!showAll) $('#work').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
+});
+renderProjects();
 
 // ─── CERTIFICATES ───────────────────────────────────────────────────────────
 $('#cert-grid').innerHTML = CERTS.map((c, i) => `
@@ -648,6 +888,8 @@ viewer.addEventListener('click', (e) => { if (e.target === viewer) viewer.close(
 
 // ─── TECH SPHERE ────────────────────────────────────────────────────────────
 $('#tech-count').textContent = TECH.length;
+$('#stack-cols').innerHTML = ['Languages', 'Platforms', 'Tools'].map((g) =>
+  `<div><h3>${g.toUpperCase()}</h3><ul>${TECH.filter((t) => t.group === g).map((t) => `<li>${esc(t.name)}</li>`).join('')}</ul></div>`).join('');
 (function () {
   const scene = $('#sphere');
   const n = TECH.length;
@@ -683,7 +925,7 @@ $('#tech-count').textContent = TECH.length;
       velY += (BASE_SPIN - velY) * 0.02;
       rotX += (0.3 - rotX) * 0.01;
     }
-    const radius = size * 0.38, c = size / 2;
+    const radius = size * 0.4, c = size / 2;
     points.forEach((p, i) => {
       const q = project(p), depth = (q.z + 1) / 2;
       const el = items[i];
