@@ -204,24 +204,6 @@
     .show-all-row { display: flex; justify-content: center; margin-top: 32px; }
     .show-all-row[hidden] { display: none; }
 
-    .more { margin-top: 80px; }
-    .more-title { margin-bottom: 8px; font-family: var(--display); font-size: 24px; font-weight: 600; }
-    .more-list li {
-      display: grid; grid-template-columns: 260px minmax(0, 1fr) 150px; gap: 8px 32px; align-items: center;
-      padding: 18px 0; border-bottom: 1px solid var(--line-2);
-    }
-    .more-list li.is-hidden, .more-list li[hidden] { display: none; }
-    .more-name { font-family: var(--display); font-size: 17px; font-weight: 600; }
-    .more-name small { display: block; margin-top: 2px; font-family: var(--mono); font-size: 12px; font-weight: 400; color: var(--subtle); }
-    .more-desc { font-size: 15px; color: var(--muted); }
-    .more-links { display: flex; justify-content: flex-end; gap: 18px; font-size: 14px; font-weight: 500; white-space: nowrap; }
-    .more-links a { display: inline-flex; align-items: center; min-height: 44px; }
-    .more-links a.accent { color: var(--accent); }
-    .more-empty { padding: 18px 0; color: var(--subtle); font-size: 15px; }
-    @media (max-width: 760px) {
-      .more-list li { grid-template-columns: 1fr; }
-      .more-links { justify-content: flex-start; }
-    }
 
     /* Certificates */
     .certs { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 24px; margin-top: 48px; }
@@ -420,11 +402,6 @@
       <div class="filters" role="group" aria-label="Filter projects" id="proj-filters"></div>
       <div class="grid" id="proj-grid"></div>
       <div class="show-all-row"><button class="btn" id="show-all" aria-expanded="false"></button></div>
-
-      <div class="more reveal">
-        <h3 class="more-title">Smaller builds &amp; experiments</h3>
-        <ul class="more-list" id="more-list"></ul>
-      </div>
     </div>
   </section>
 
@@ -675,43 +652,6 @@ const PROJECTS = [
   }
 ];
 
-// Smaller builds, shown as a compact list under the cards.
-const MORE = [
-  {
-    name: "Personal Tools Hub", cat: "web", tech: "Next.js · Supabase",
-    desc: "My own dashboard: an AI hub with a fast-routing agent tab, dev tools, creations and social pages behind a login.",
-    github: GH + "MY-PERSONAL-TOOLS"
-  },
-  {
-    name: "Multi-LLM Thinking View", cat: "ai", tech: "HTML · JS",
-    desc: "One prompt goes to Claude, ChatGPT and Gemini in turn; each model sees the answers before it.",
-    github: GH + "N8N-automation",
-    live: "https://samyakb32-sys.github.io/N8N-automation/"
-  },
-  {
-    name: "AgriConnect Mandi", cat: "web", tech: "HTML · CSS · JS",
-    desc: "Smart India Hackathon concept page for market linkages and price discovery for farmers, with a cinematic scroll.",
-    github: GH + "SIH",
-    live: "https://samyakb32-sys.github.io/SIH/"
-  },
-  {
-    name: "Store Chatbot", cat: "ai", tech: "Python · Flask · Groq",
-    desc: "E-commerce assistant that answers shoppers' questions from the store's own product data in Supabase.",
-    github: GH + "LUNARC-automation"
-  },
-  {
-    name: "Class 1–7 Learning App", cat: "android", tech: "Kotlin · Compose · Firestore",
-    desc: "Offline-first learning app in English, Marathi and Hindi for students, teachers and admins. In progress.",
-    github: GH + "class-1-7"
-  },
-  {
-    name: "Mini Design", cat: "ai", tech: "HTML · JS",
-    desc: "Turns a brief and a brand file into a single designed HTML page, then lets you edit it in place.",
-    github: GH + "my-design",
-    live: "https://samyakb32-sys.github.io/my-design/"
-  }
-];
-
 const CERTS = [
   {
     title: "HackWhack 3.0 — GSA",
@@ -787,7 +727,7 @@ $('#strip-track').innerHTML = stripOnce + stripOnce;
 // ─── PROJECTS ───────────────────────────────────────────────────────────────
 const SHOW_FIRST = 9;
 let activeCat = 'all', showAll = false;
-$('#proj-count').textContent = PROJECTS.length + MORE.length;
+$('#proj-count').textContent = PROJECTS.length;
 
 const cardHTML = (p) => `
   <article class="card" data-cat="${p.cat}">
@@ -806,17 +746,8 @@ const cardHTML = (p) => `
   </article>`;
 $('#proj-grid').innerHTML = PROJECTS.map(cardHTML).join('');
 
-$('#more-list').innerHTML = MORE.map((m) => `
-  <li data-cat="${m.cat}">
-    <p class="more-name">${esc(m.name)}<small>${esc(m.tech)}</small></p>
-    <p class="more-desc">${esc(m.desc)}</p>
-    <div class="more-links">
-      ${m.live ? `<a class="accent" href="${m.live}" target="_blank" rel="noopener">Live ↗</a>` : ''}
-      <a href="${m.github}" target="_blank" rel="noopener">GitHub ↗</a>
-    </div>
-  </li>`).join('') + '<li class="more-empty" hidden>Nothing smaller in this category yet.</li>';
 
-const countIn = (cat) => [...PROJECTS, ...MORE].filter((p) => cat === 'all' || p.cat === cat).length;
+const countIn = (cat) => PROJECTS.filter((p) => cat === 'all' || p.cat === cat).length;
 $('#proj-filters').innerHTML = CATEGORIES.map((c) =>
   `<button class="filter" data-filter="${c.id}" aria-pressed="${c.id === 'all'}">${c.label} <span>${countIn(c.id)}</span></button>`).join('');
 
@@ -830,13 +761,6 @@ function renderProjects() {
   btn.textContent = showAll ? 'Show fewer' : `Show all ${matching.length} projects`;
   btn.setAttribute('aria-expanded', showAll);
 
-  let shown = 0;
-  document.querySelectorAll('#more-list li[data-cat]').forEach((li) => {
-    const on = activeCat === 'all' || li.dataset.cat === activeCat;
-    li.classList.toggle('is-hidden', !on);
-    if (on) shown++;
-  });
-  $('#more-list .more-empty').hidden = shown > 0;
 }
 $('#proj-filters').addEventListener('click', (e) => {
   const b = e.target.closest('[data-filter]');
