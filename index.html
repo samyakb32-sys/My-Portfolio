@@ -192,6 +192,35 @@
     .card-links a.accent:hover { color: #F5B36A; }
     .card.is-hidden { display: none; }
 
+    /* Featured (spotlight) project */
+    .card.feature {
+      grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      gap: 32px 56px; padding: 40px; border-color: var(--line-3);
+      background: linear-gradient(var(--card), var(--card)) padding-box;
+    }
+    .card.feature:hover { transform: none; }
+    .card.feature.is-hidden { display: none; }
+    .feature-main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    .feature-badge {
+      display: inline-flex; align-items: center; gap: 8px; align-self: flex-start;
+      padding: 6px 12px; border-radius: 999px; background: rgba(95,211,141,.12); color: var(--ok);
+      font-family: var(--mono); font-size: 12px; letter-spacing: .04em;
+    }
+    .card.feature h3 { font-size: 30px; letter-spacing: -.02em; }
+    .card.feature .card-desc { font-size: 16px; flex-grow: 0; }
+    .feature-points { display: flex; flex-direction: column; gap: 10px; font-size: 15px; color: var(--text-2); }
+    .feature-points li { display: flex; gap: 12px; }
+    .feature-points li::before { content: ""; flex: none; width: 6px; height: 6px; margin-top: 9px; border-radius: 50%; background: var(--accent); }
+    .feature-side { display: flex; flex-direction: column; gap: 20px; }
+    .feature-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .feature-stats div { padding: 18px 20px; border-radius: 14px; background: var(--icon-bg); border: 1px solid var(--line-2); }
+    .feature-stats dt { font-family: var(--display); font-size: 30px; font-weight: 600; line-height: 1.1; }
+    .feature-stats dd { margin-top: 4px; font-size: 13px; color: var(--subtle); }
+    .feature-langs { font-family: var(--mono); font-size: 13px; color: var(--muted); }
+    @media (max-width: 900px) {
+      .card.feature { grid-template-columns: 1fr; padding: 28px; }
+    }
+
     .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 28px; }
     .filter {
       display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px;
@@ -525,6 +554,28 @@ const CATEGORIES = [
 // Newest first. `when` is shown on the card; leave it out if unknown.
 const PROJECTS = [
   {
+    featured: true,
+    name: "Class 1–7 Learning App", icon: "book", cat: "android", when: "Aug 2026",
+    badge: "In real-world use",
+    tech: "Kotlin · Jetpack Compose · Room · Firebase",
+    desc: "A learning app for primary-school children in Classes 1 to 7, built for real classrooms and now in use. It teaches Maths, English, Marathi and Hindi in three languages, works without internet, and gives teachers and admins their own tools to run their classes.",
+    points: [
+      "Offline-first: lessons, quizzes and sign-in all work with no network; progress syncs to Firebase when a connection is available.",
+      "Three roles. Students sign in by name and class (no self-signup), teachers register students only for their own classes, and admins manage teachers and content.",
+      "About 1,600 quiz questions across Classes 1–7, each in English, मराठी and हिंदी, with worked explanations for every Maths question.",
+      "Teaching slides for the classroom: A–Z, times tables, division, and English, Marathi and Hindi barakhadi.",
+      "Built for kids: low / medium / high difficulty, shuffled answer options, stars, badges, a class leaderboard and a Candy Burst celebration when a quiz is done.",
+      "Built for staff: an in-app question editor, a forced password change on first sign-in, and hashed passwords stored on the device."
+    ],
+    stats: [
+      { value: "~1,600", label: "quiz questions" },
+      { value: "3", label: "languages" },
+      { value: "4", label: "subjects · Classes 1–7" },
+      { value: "3", label: "roles: student, teacher, admin" }
+    ],
+    github: GH + "class-1-7"
+  },
+  {
     name: "Live Wallpaper", icon: "image", cat: "desktop", when: "Dec 2026",
     tech: "Rust · Windows · mpv",
     desc: "Sets a looping video or still image as your Windows desktop wallpaper, fitted to every monitor. Ships with an installer, a tray icon and Fill / Fit modes.",
@@ -721,10 +772,28 @@ const stripOnce = STRIP_WORDS.map((w) => `<span>${w}</span><span class="star">�
 $('#strip-track').innerHTML = stripOnce + stripOnce;
 
 // ─── PROJECTS ───────────────────────────────────────────────────────────────
-const SHOW_FIRST = 9;
+const SHOW_FIRST = 10; // featured card + 3 full rows
 let activeCat = 'all', showAll = false;
 $('#proj-count').textContent = PROJECTS.length;
 
+const featureHTML = (p) => `
+  <article class="card feature" data-cat="${p.cat}">
+    <div class="feature-main">
+      <span class="feature-badge"><span class="dot pulse" aria-hidden="true"></span>${esc(p.badge)}</span>
+      <h3>${esc(p.name)}</h3>
+      <p class="card-tech">${esc(p.tech)} · ${esc(p.when)}</p>
+      <p class="card-desc">${esc(p.desc)}</p>
+      <ul class="feature-points">${p.points.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+    </div>
+    <div class="feature-side">
+      <dl class="feature-stats">${p.stats.map((s) => `<div><dt>${esc(s.value)}</dt><dd>${esc(s.label)}</dd></div>`).join('')}</dl>
+      <p class="feature-langs">English · मराठी · हिंदी</p>
+      <div class="card-links">
+        ${p.live ? `<a class="accent" href="${p.live}" target="_blank" rel="noopener">Live ↗</a>` : ''}
+        <a href="${p.github}" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+    </div>
+  </article>`;
 const cardHTML = (p) => `
   <article class="card" data-cat="${p.cat}">
     <div class="card-top">
@@ -740,7 +809,7 @@ const cardHTML = (p) => `
       ${p.pdf ? `<a href="${p.pdf}" download="${p.pdfName}">Prompt Pack PDF ↓</a>` : ''}
     </div>
   </article>`;
-$('#proj-grid').innerHTML = PROJECTS.map(cardHTML).join('');
+$('#proj-grid').innerHTML = PROJECTS.map((p) => p.featured ? featureHTML(p) : cardHTML(p)).join('');
 
 
 const countIn = (cat) => PROJECTS.filter((p) => cat === 'all' || p.cat === cat).length;
